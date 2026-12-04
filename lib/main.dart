@@ -67,7 +67,7 @@ class MainDashboardScreen extends ConsumerWidget {
     final amountController = TextEditingController();
     bool isIncome = false; // 기본값: 지출
 
-    final categories = ref.read(categoryProvider);
+    final categories = ref.read(activeCategoriesProvider);
     List<Category> categoriesFor(bool income) => categories
         .where((c) => c.type == (income ? CategoryType.income : CategoryType.expense))
         .toList();
