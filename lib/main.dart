@@ -49,7 +49,6 @@ class AssetManagerApp extends StatelessWidget {
           seedColor: const Color(0xFF2563EB),
           surface: const Color(0xFFF8FAFC),
         ),
-        fontFamily: 'Pretendard',
       ),
       home: const MainDashboardScreen(),
     );
@@ -563,10 +562,6 @@ class MainDashboardScreen extends ConsumerWidget {
                 MaterialPageRoute(builder: (context) => const StatsView()),
               );
             },
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded),
-            onPressed: () {},
           ),
           const SizedBox(width: 8),
         ],
@@ -1092,7 +1087,7 @@ class MainDashboardScreen extends ConsumerWidget {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => LedgerView()),
+                      MaterialPageRoute(builder: (context) => const LedgerView()),
                     );
                   },
                   child: const Text('전체보기', style: TextStyle(fontSize: 12)),
@@ -1147,11 +1142,4 @@ class MainDashboardScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class AppColors {
-  static const redBackground = Color(0xFFFEE2E2);
-  static const redText = Color(0xFFDC2626);
-  static const blueBackground = Color(0xFFDBEAFE);
-  static const blueText = Color(0xFF2563EB);
 }

@@ -1,5 +1,5 @@
 name: moeda
-description: A new Flutter project.
+description: 수입·지출, 예산, 저축 목표, 자산/부채를 기기 안 SQLite에 기록하는 개인 가계부 앱.
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
