@@ -62,7 +62,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('총 순자산 (Net Asset)'), findsOneWidget);
+    expect(find.text('총 순자산 (자산 - 부채)'), findsOneWidget);
     expect(find.text('목적별 저축 목표'), findsOneWidget);
     expect(find.text('자산 · 부채 현황'), findsOneWidget);
     expect(find.text('이번 달 변동비 예산이 설정되지 않았어요. 탭하여 설정하세요.'), findsOneWidget);

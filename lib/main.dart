@@ -603,7 +603,9 @@ class MainDashboardScreen extends ConsumerWidget {
 
   // 1. 실시간 순자산 Card (F4.1)
   Widget _buildNetWorthCard(WidgetRef ref) {
-    final netWorth = ref.watch(netWorthProvider);
+    // 순자산은 자산·부채 현황과 같은 기준(총자산 - 총부채)으로 표시한다.
+    // 수입·지출 내역 합계(netWorthProvider)는 현금 흐름이라 순자산이 아니다.
+    final netWorth = ref.watch(netAssetLiabilityProvider);
     final monthlyIncome = ref.watch(monthlyIncomeProvider);
     final monthlyExpense = ref.watch(monthlyExpenseProvider);
     final monthlyNet = ref.watch(monthlyNetProvider);
@@ -637,7 +639,7 @@ class MainDashboardScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                '총 순자산 (Net Asset)',
+                '총 순자산 (자산 - 부채)',
                 style: TextStyle(color: Colors.white70, fontSize: 14),
               ),
               if (changePercent != null)
@@ -648,7 +650,7 @@ class MainDashboardScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '전월 대비 ${changePercent >= 0 ? '+' : ''}${changePercent.toStringAsFixed(1)}%',
+                    '순수입 전월 대비 ${changePercent >= 0 ? '+' : ''}${changePercent.toStringAsFixed(1)}%',
                     style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -657,6 +659,7 @@ class MainDashboardScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             '${netWorth >= 0 ? '₩' : '-₩'} ${_formatWon(netWorth)}',
+            key: const Key('netWorthAmount'),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 28,
