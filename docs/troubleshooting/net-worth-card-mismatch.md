@@ -26,7 +26,12 @@
 | 지표 | 수정 전 | 수정 후 |
 | --- | --- | --- |
 | 재현 시나리오에서 맨 위 카드 금액 (코드상 기대값) | ₩ 500,000 | ₩ 2,000,000 |
-| `net_worth_card_test.dart` 통과 여부 | 미측정 | 미측정 |
+| `net_worth_card_test.dart` 2건 | 2건 실패 (수정 전 코드 `23289cd`) | 2건 통과 (`₩ 2,000,000`, `-₩ 3,000,000` 확인) |
+| 전체 `flutter test` (1차 브랜치) | - | 37건 모두 통과 |
 
-측정 방법: Flutter SDK 3.44 이상이 있는 환경에서 `flutter test test/features/dashboard/net_worth_card_test.dart`를 실행해요.
-작업한 PC에는 Flutter SDK가 없어(Dart SDK 3.13만 있음) 테스트를 실행하지 못했어요. 위 금액은 코드로 계산한 기대값이고 실행 결과가 아니에요.
+측정 방법: 2026-12-05, Docker `ghcr.io/cirruslabs/flutter:stable`(Flutter 3.44.0, Dart 3.12.0)에서 실행했어요.
+- 수정 후: 1차 브랜치(`improve/high-findings-docs`) 그대로 `flutter test` → `+37: All tests passed!`
+- 수정 전: 커밋 `23289cd` 코드에 이 테스트 파일만 넣고 실행 → 2건 실패. 실패 이유는 '총 순자산 (자산 - 부채)' 라벨이 없어서였어요(수정 전 라벨은 '총 순자산 (Net Asset)'). 즉 수정 전 실패는 금액 비교까지 가기 전에 났어요.
+- 맨 위 표의 수정 전 금액(₩ 500,000)은 코드로 계산한 값이고 실행 결과가 아니에요.
+
+> 1차 작업 때는 이 PC에 Flutter SDK가 없어 '미측정'으로 남겼고, 2차 작업에서 Docker로 실제 결과를 채웠어요.

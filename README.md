@@ -25,12 +25,17 @@
 | --- | --- | --- |
 | 대시보드 '총 순자산' 카드가 수입·지출 합계를 보여 줘서 같은 화면의 순자산(자산 - 부채)과 값이 달랐음 | 카드를 자산 - 부채 기준으로 통일 ([ADR 0004](docs/adr/0004-net-worth-from-asset-liability.md)) | [문제 해결 기록](docs/troubleshooting/net-worth-card-mismatch.md) |
 | README·앱 제목에 'AI 자산관리 비서'라고 적혀 있었지만 AI 기능이 없었음 | AI 기능을 넣지 않고 설명을 실제 기능에 맞춤 ([ADR 0005](docs/adr/0005-describe-app-without-ai-claim.md)) | [문제 해결 기록](docs/troubleshooting/ai-assistant-claim.md) |
+| 카테고리 관리 화면을 여는 경로가 없어 기본 카테고리 2개만 쓸 수 있었음 | 대시보드 AppBar에 '카테고리 관리' 버튼 추가 | [문제 해결 기록](docs/troubleshooting/category-view-unreachable.md) |
+| 테스트가 모두 Stub이라 실제 SQLite 읽기/쓰기와 v1→v3 마이그레이션이 검증되지 않았음 | sqflite_common_ffi로 실제 SQLite 파일 테스트 추가 ([ADR 0007](docs/adr/0007-sqlite-ffi-service-tests.md)) | [문제 해결 기록](docs/troubleshooting/db-layer-untested.md) |
+| 카테고리를 지우면 과거 내역이 '미분류'로 바뀌었음 | 행을 지우지 않고 isActive=false로 숨김 ([ADR 0006](docs/adr/0006-category-soft-delete.md)) | [문제 해결 기록](docs/troubleshooting/category-hard-delete.md) |
+| 통계 화면에서 지난달을 봐도 '이번 달 지출 내역이 없습니다'로 나옴 | 선택한 연·월을 문구에 표시 | [문제 해결 기록](docs/troubleshooting/stats-empty-month-label.md) |
+| 눌러도 반응 없는 알림 버튼, 적용되지 않는 글꼴 설정, 안 쓰는 코드 | 제거하고 `flutter analyze` 지적 0건으로 정리 | [문제 해결 기록](docs/troubleshooting/dead-ui-and-repo-cleanup.md) |
 
 ## 주요 기능
 
 - **대시보드**: 총 순자산(총자산 - 총부채), 이번 달 수입/지출, 예산 잔액·진행률, 지출 속도 경고 배지를 한 화면에서 확인
 - **내역 관리**: 수입/지출 추가·수정·삭제, 카테고리 연동
-- **카테고리**: 수입/지출 항목 분류
+- **카테고리**: 대시보드 AppBar의 '카테고리 관리' 버튼에서 수입/지출/이체 카테고리 추가·삭제. 삭제는 숨김 처리라 과거 내역에는 원래 이름이 남음
 - **예산**: 월별 예산 설정, 잔액·진행률·오늘의 권장 지출액 자동 계산
 - **저축 목표**: 목표 금액 대비 진행률 관리, 추가·수정·삭제
 - **자산/부채**: 보유 자산·부채 항목 관리, 총자산/총부채/순자산 요약
@@ -90,12 +95,25 @@ flutter run
 ## 테스트 실행 방법
 
 ```bash
+flutter analyze
 flutter test
 ```
 
+Flutter SDK가 없으면 Docker 이미지로 돌릴 수 있습니다.
+
+```bash
+docker run --rm -v "$PWD:/app" -w /app ghcr.io/cirruslabs/flutter:stable \
+  bash -c "flutter pub get && flutter analyze && flutter test"
+```
+
+2026-12-05 기준 결과(Docker `ghcr.io/cirruslabs/flutter:stable`, Flutter 3.44.0 / Dart 3.12.0, Docker Desktop 12 CPU): `flutter analyze` No issues found, `flutter test` 51건 모두 통과.
+
 - `test/features/*` — 도메인별 Controller·파생 Provider 단위 테스트 (Service를 인메모리 Stub으로 `override`)
+- `test/core/database/*` — `sqflite_common_ffi`로 실제 SQLite 파일에 붙인 서비스 읽기/쓰기, v1·v2→v3 마이그레이션 테스트
+- `test/features/category/*` — 카테고리 관리 화면 진입, Soft Delete(실제 SQLite)
+- `test/features/stats/stats_view_test.dart` — 통계 빈 상태 문구에 선택한 월 표시
 - `test/features/dashboard/net_worth_card_test.dart` — 대시보드 '총 순자산' 카드가 자산 - 부채를 보여 주는지 확인
-- `test/widget_test.dart` — 대시보드 스모크 테스트, 앱 제목 확인
+- `test/widget_test.dart` — 대시보드 스모크 테스트, 앱 제목 확인, 동작 없는 알림 버튼·Pretendard 설정이 없는지 확인
 
 ## 알려진 한계와 다음 계획
 
@@ -103,6 +121,11 @@ flutter test
 - 데이터는 기기 안에만 있어서 백업·기기 간 동기화가 없습니다.
 - 수입·지출 내역과 자산/부채 항목은 서로 연결되지 않습니다. 내역을 기록해도 자산 금액은 바뀌지 않으므로 자산/부채 항목은 직접 갱신해야 합니다.
 - AI 기반 소비 분석 같은 기능은 없습니다. 넣는다면 별도 설계(ADR)부터 필요합니다.
+- 삭제(숨김)한 카테고리를 다시 보이게 하는 화면이 없습니다. 카테고리 이름·색상 수정 기능도 없습니다.
+- 알림 기능은 없습니다(동작하지 않던 알림 버튼은 제거했습니다).
+- 앱 글꼴은 시스템 기본 글꼴입니다. 별도 글꼴을 쓰려면 글꼴 파일을 asset으로 넣어야 합니다.
+- 실제 SQLite 테스트는 `AppDatabase.instance` 싱글턴의 경로를 테스트에서 바꾸는 방식이라, Service에 DB를 직접 주입하는 구조는 아닙니다([ADR 0007](docs/adr/0007-sqlite-ffi-service-tests.md)).
+- 화면 테스트는 위젯 테스트까지만 있고, 실제 기기에서 도는 `integration_test`는 없습니다.
 
 ## 라이선스
 
