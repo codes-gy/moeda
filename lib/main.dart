@@ -9,6 +9,7 @@ import 'features/budget/controllers/budget_stats_provider.dart';
 import 'features/budget/models/budget.dart';
 import 'features/category/controllers/category_controller.dart';
 import 'features/category/models/category.dart';
+import 'features/category/views/category_view.dart';
 import 'features/goal/controllers/goal_controller.dart';
 import 'features/goal/models/goal.dart';
 import 'features/ledger/controllers/ledger_controller.dart';
@@ -544,6 +545,16 @@ class MainDashboardScreen extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.category_outlined),
+            tooltip: '카테고리 관리',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CategoryView()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.bar_chart_rounded),
             onPressed: () {
