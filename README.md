@@ -1,6 +1,6 @@
 # moeda (모으다)
 
-> AI 자산관리 비서 — 개인 가계부 앱
+> 수입·지출, 예산, 저축 목표, 자산/부채를 기기 안(SQLite)에 기록하는 개인 가계부 앱 (AI 기능 없음)
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.1%2B-0175C2?logo=dart&logoColor=white)
