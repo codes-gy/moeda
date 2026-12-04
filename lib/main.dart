@@ -556,6 +556,7 @@ class MainDashboardScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.bar_chart_rounded),
+            tooltip: '통계',
             onPressed: () {
               Navigator.push(
                 context,
