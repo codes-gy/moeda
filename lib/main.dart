@@ -1081,7 +1081,7 @@ class MainDashboardScreen extends ConsumerWidget {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => LedgerView()),
+                      MaterialPageRoute(builder: (context) => const LedgerView()),
                     );
                   },
                   child: const Text('전체보기', style: TextStyle(fontSize: 12)),
