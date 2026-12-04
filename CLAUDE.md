@@ -7,6 +7,8 @@
 
 문서 읽기 (Read): 작업을 시작하기 전에 반드시 프로젝트 루트의 PROGRESS.md 파일 전체를 읽는다.
 
+※ PROGRESS.md는 .gitignore에 등록된 로컬 작업 메모라서 저장소에는 없다. 파일이 없으면 '완료된 항목 / 현재 상태 / 다음 작업' 세 절로 새로 만들고, 저장소 상태는 README.md와 docs/(ARCHITECTURE.md, adr/, troubleshooting/)를 기준으로 파악한다.
+
 상황 파악 (Understand): 현재 진행 상태와 '다음 진행할 작업'을 확인하고 구현 방안을 짧게 요약해 나에게 브리핑한다.
 
 작업 진행 (Execute): 코드를 작성/수정하고, 필요시 테스트까지 실행하여 기능을 구현한다.
