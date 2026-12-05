@@ -28,7 +28,7 @@
 ## 결과
 
 - 지운 카테고리를 쓰던 내역은 원래 이름으로 보입니다(`test/features/category/category_soft_delete_test.dart`).
-- 같은 이름으로 다시 추가하면 새 id의 카테고리가 생깁니다. 숨긴 카테고리 복원 기능은 없습니다.
+- 같은 이름으로 다시 추가하면 새 id의 카테고리가 생깁니다. 숨긴 카테고리 복원 기능은 없습니다. (4차에서 [ADR 0008](0008-restore-hidden-categories.md)로 바뀜: 되살리기 화면 추가, 같은 이름·유형 재추가는 되살리기)
 - `addCategory`의 `displayOrder`는 숨긴 행을 포함한 개수로 정해집니다(정렬 순서에만 영향).
 
 ## 다른 PR·이슈와의 관계
