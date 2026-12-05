@@ -1,6 +1,7 @@
 // 대시보드(AssetManagerApp)가 실제 SQLite 없이도 크래시 없이 렌더링되는지 확인하는 스모크 테스트.
 // 각 Service를 인메모리 Stub으로 override해 DB 접근 없이 위젯 트리만 검증한다.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,9 +63,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('총 순자산 (Net Asset)'), findsOneWidget);
+    expect(find.text('총 순자산 (자산 - 부채)'), findsOneWidget);
     expect(find.text('목적별 저축 목표'), findsOneWidget);
     expect(find.text('자산 · 부채 현황'), findsOneWidget);
     expect(find.text('이번 달 변동비 예산이 설정되지 않았어요. 탭하여 설정하세요.'), findsOneWidget);
+  });
+
+  testWidgets('앱 제목에 구현되지 않은 AI 비서 문구가 없다', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          categoryServiceProvider.overrideWithValue(_StubCategoryService()),
+          ledgerServiceProvider.overrideWithValue(_StubLedgerService()),
+          budgetServiceProvider.overrideWithValue(_StubBudgetService()),
+          goalServiceProvider.overrideWithValue(_StubGoalService()),
+          assetServiceProvider.overrideWithValue(_StubAssetService()),
+        ],
+        child: const AssetManagerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.title, 'moeda');
+    expect(find.textContaining('AI'), findsNothing);
+    expect(find.textContaining('비서'), findsNothing);
   });
 }

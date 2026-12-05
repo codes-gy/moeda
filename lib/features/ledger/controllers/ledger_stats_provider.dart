@@ -8,7 +8,8 @@ double _sum(Iterable<Ledger> items) =>
 bool _isSameMonth(DateTime date, DateTime ref) =>
     date.year == ref.year && date.month == ref.month;
 
-/// 전체 기간 누적 순자산 (모든 Ledger 금액의 합, 수입 +/지출 -)
+/// 전체 기간 누적 수입-지출 합계 (모든 Ledger 금액의 합, 수입 +/지출 -)
+/// 현금 흐름 합계일 뿐 순자산이 아니다. 순자산은 netAssetLiabilityProvider(자산 - 부채)를 쓴다.
 final netWorthProvider = Provider<double>((ref) {
   final ledgers = ref.watch(ledgerProvider);
   return _sum(ledgers);
