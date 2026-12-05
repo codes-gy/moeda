@@ -28,8 +28,9 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
+      # pubspec.lock이 이 Flutter 버전으로 풀린 상태와 다르면 실패시킨다(로컬 Docker와 잠금 파일 어긋남 방지).
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Analyze
         run: flutter analyze
