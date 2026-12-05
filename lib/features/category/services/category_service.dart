@@ -86,4 +86,15 @@ class CategoryService {
       whereArgs: [id],
     );
   }
+
+  /// 숨긴(Soft Delete) 카테고리를 다시 보이게 한다 (CategoryController의 restoreCategory에서 호출)
+  Future<void> restoreCategory(int id) async {
+    final db = await AppDatabase.instance.database;
+    await db.update(
+      'categories',
+      {'isActive': 1, 'updatedAt': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }
