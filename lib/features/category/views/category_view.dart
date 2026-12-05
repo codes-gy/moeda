@@ -10,8 +10,8 @@ class CategoryView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // ref.watch(categoryProvider): categoryProvider의 상태(List<Category>) 변화를 실시간 감시합니다.
-    final categories = ref.watch(categoryProvider);
+    // ref.watch(activeCategoriesProvider): 삭제(숨김)되지 않은 카테고리 목록의 변화를 실시간 감시합니다.
+    final categories = ref.watch(activeCategoriesProvider);
 
     return Scaffold(
       appBar: AppBar(

@@ -9,6 +9,7 @@ import 'features/budget/controllers/budget_stats_provider.dart';
 import 'features/budget/models/budget.dart';
 import 'features/category/controllers/category_controller.dart';
 import 'features/category/models/category.dart';
+import 'features/category/views/category_view.dart';
 import 'features/goal/controllers/goal_controller.dart';
 import 'features/goal/models/goal.dart';
 import 'features/ledger/controllers/ledger_controller.dart';
@@ -48,7 +49,6 @@ class AssetManagerApp extends StatelessWidget {
           seedColor: const Color(0xFF2563EB),
           surface: const Color(0xFFF8FAFC),
         ),
-        fontFamily: 'Pretendard',
       ),
       home: const MainDashboardScreen(),
     );
@@ -66,7 +66,7 @@ class MainDashboardScreen extends ConsumerWidget {
     final amountController = TextEditingController();
     bool isIncome = false; // 기본값: 지출
 
-    final categories = ref.read(categoryProvider);
+    final categories = ref.read(activeCategoriesProvider);
     List<Category> categoriesFor(bool income) => categories
         .where((c) => c.type == (income ? CategoryType.income : CategoryType.expense))
         .toList();
@@ -545,17 +545,24 @@ class MainDashboardScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.category_outlined),
+            tooltip: '카테고리 관리',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CategoryView()),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.bar_chart_rounded),
+            tooltip: '통계',
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const StatsView()),
               );
             },
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded),
-            onPressed: () {},
           ),
           const SizedBox(width: 8),
         ],
@@ -1136,11 +1143,4 @@ class MainDashboardScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class AppColors {
-  static const redBackground = Color(0xFFFEE2E2);
-  static const redText = Color(0xFFDC2626);
-  static const blueBackground = Color(0xFFDBEAFE);
-  static const blueText = Color(0xFF2563EB);
 }

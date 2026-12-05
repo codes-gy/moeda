@@ -89,4 +89,50 @@ void main() {
     expect(find.textContaining('AI'), findsNothing);
     expect(find.textContaining('비서'), findsNothing);
   });
+
+  testWidgets('동작 없는 알림 버튼과 번들되지 않은 Pretendard 글꼴 설정이 없다', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          categoryServiceProvider.overrideWithValue(_StubCategoryService()),
+          ledgerServiceProvider.overrideWithValue(_StubLedgerService()),
+          budgetServiceProvider.overrideWithValue(_StubBudgetService()),
+          goalServiceProvider.overrideWithValue(_StubGoalService()),
+          assetServiceProvider.overrideWithValue(_StubAssetService()),
+        ],
+        child: const AssetManagerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.notifications_none_rounded), findsNothing);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme!.textTheme.bodyMedium!.fontFamily, isNot('Pretendard'));
+  });
+
+  testWidgets('대시보드 AppBar 아이콘 버튼은 모두 이름(tooltip)이 있다', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          categoryServiceProvider.overrideWithValue(_StubCategoryService()),
+          ledgerServiceProvider.overrideWithValue(_StubLedgerService()),
+          budgetServiceProvider.overrideWithValue(_StubBudgetService()),
+          goalServiceProvider.overrideWithValue(_StubGoalService()),
+          assetServiceProvider.overrideWithValue(_StubAssetService()),
+        ],
+        child: const AssetManagerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 스크린 리더는 tooltip을 버튼 이름으로 읽는다. 이름 없는 아이콘 버튼이 없어야 한다.
+    final appBarButtons = tester.widgetList<IconButton>(
+      find.descendant(of: find.byType(AppBar), matching: find.byType(IconButton)),
+    );
+    expect(appBarButtons, isNotEmpty);
+    for (final button in appBarButtons) {
+      expect(button.tooltip, isNotNull, reason: '${button.icon} 버튼에 tooltip이 없다');
+    }
+    expect(find.byTooltip('통계'), findsOneWidget);
+  });
 }

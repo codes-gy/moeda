@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -8,20 +9,33 @@ class AppDatabase {
 
   static final AppDatabase instance = AppDatabase._internal();
 
+  /// 현재 스키마 버전. 테이블을 바꾸면 올리고 onUpgrade에 경로를 추가한다.
+  static const schemaVersion = 3;
+
   Database? _db;
+  String? _pathOverride;
 
   Future<Database> get database async {
     _db ??= await _open();
     return _db!;
   }
 
+  /// 테스트에서 실제 SQLite 파일(sqflite_common_ffi)을 쓰도록 DB 경로를 바꾼다.
+  /// 열린 연결은 닫고, 다음 접근 때 [path]로 다시 연다. null이면 기본 경로(moeda.db)로 돌아간다.
+  @visibleForTesting
+  Future<void> useDatabasePathForTesting(String? path) async {
+    await _db?.close();
+    _db = null;
+    _pathOverride = path;
+  }
+
   Future<Database> _open() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'moeda.db');
+    final path =
+        _pathOverride ?? join(await getDatabasesPath(), 'moeda.db');
 
     return openDatabase(
       path,
-      version: 3,
+      version: schemaVersion,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE categories (

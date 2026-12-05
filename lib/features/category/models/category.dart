@@ -54,5 +54,21 @@ class Category {
   });
 
   bool get isMainCategory => parentId == null;
+
+  Category copyWith({bool? isActive, DateTime? updatedAt}) {
+    return Category(
+      id: id,
+      name: name,
+      type: type,
+      parentId: parentId,
+      displayOrder: displayOrder,
+      colorHex: colorHex,
+      iconName: iconName,
+      isSystem: isSystem,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }
 

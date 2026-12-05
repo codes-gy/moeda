@@ -23,13 +23,22 @@ class CategoryController extends StateNotifier<List<Category>> {
     state = [...state, newCategory];
   }
 
+  /// 삭제한 카테고리도 state에 남겨(isActive=false) 과거 내역의 이름 조회에 쓴다.
   Future<void> deleteCategory(int id) async {
     await _service.deleteCategory(id);
-    state = state.where((item) => item.id != id).toList();
+    state = [
+      for (final item in state)
+        item.id == id ? item.copyWith(isActive: false, updatedAt: DateTime.now()) : item,
+    ];
   }
 }
 
 final categoryProvider = StateNotifierProvider<CategoryController, List<Category>>((ref) {
   final service = ref.watch(categoryServiceProvider);
   return CategoryController(service);
+});
+
+/// 삭제(숨김)되지 않은 카테고리만. 관리 화면 목록과 새 내역의 카테고리 선택에 쓴다.
+final activeCategoriesProvider = Provider<List<Category>>((ref) {
+  return ref.watch(categoryProvider).where((c) => c.isActive).toList();
 });
