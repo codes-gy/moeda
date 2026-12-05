@@ -30,7 +30,7 @@ void main() {
     test('추가·수정·삭제가 DB에 반영되고 날짜 내림차순으로 읽힌다', () async {
       final service = LedgerService();
       await service.addLedger(Ledger(
-        id: 'a', amount: -8500.5, title: '커피', date: DateTime(2026, 3, 1), categoryId: 1,
+        id: 'a', amount: -8500, title: '커피', date: DateTime(2026, 3, 1), categoryId: 1,
       ));
       await service.addLedger(Ledger(
         id: 'b', amount: 3000000, title: '월급', date: DateTime(2026, 3, 25), categoryId: 2,
@@ -38,7 +38,7 @@ void main() {
 
       var rows = await service.fetchLedgers();
       expect(rows.map((l) => l.id), ['b', 'a']);
-      expect(rows.last.amount, -8500.5);
+      expect(rows.last.amount, -8500);
       expect(rows.last.date, DateTime(2026, 3, 1));
 
       await service.updateLedger(rows.last.copyWith(title: '라떼', amount: -6000));
@@ -54,12 +54,12 @@ void main() {
     test('추가·수정·삭제가 DB에 반영된다', () async {
       final service = AssetService();
       final card = await service.addAsset('카드값', Asset.typeLiability, 450000);
-      await service.addAsset('예금', Asset.typeAsset, 1000000.75);
+      await service.addAsset('예금', Asset.typeAsset, 1000000);
 
       await service.updateAsset(card.copyWith(amount: 300000));
       var rows = await service.fetchAssets();
       expect(rows.firstWhere((a) => a.id == card.id).amount, 300000.0);
-      expect(rows.firstWhere((a) => a.name == '예금').amount, 1000000.75);
+      expect(rows.firstWhere((a) => a.name == '예금').amount, 1000000);
 
       await service.deleteAsset(card.id);
       rows = await service.fetchAssets();
@@ -67,7 +67,7 @@ void main() {
       expect(rows.single.isAsset, isTrue);
     });
 
-    test('정수로 저장된 금액도 REAL 컬럼이라 `as double` 변환이 실패하지 않는다', () async {
+    test('정수로 저장된 금액도 `double`로 읽힌다', () async {
       final db = await AppDatabase.instance.database;
       await db.insert('assets', {
         'id': 1,

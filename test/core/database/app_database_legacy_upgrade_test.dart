@@ -1,6 +1,6 @@
 // 실제 SQLite(sqflite_common_ffi)로 AppDatabase의 생성·업그레이드 경로를 확인한다.
 // v1(categories, ledgers) / v2(+budgets, goals) 파일을 직접 만든 뒤
-// AppDatabase로 다시 열어 v3 스키마로 올라가고 기존 데이터가 남는지 본다.
+// AppDatabase로 다시 열어 현재 스키마(AppDatabase.schemaVersion)로 올라가고 기존 데이터가 남는지 본다.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moeda/core/database/app_database.dart';
@@ -104,7 +104,7 @@ void main() {
     await testDb.dispose();
   });
 
-  test('새로 설치하면 v3 스키마와 기본 카테고리 2개가 만들어진다', () async {
+  test('새로 설치하면 현재 스키마와 기본 카테고리 2개가 만들어진다', () async {
     final db = await AppDatabase.instance.database;
 
     expect(await db.getVersion(), AppDatabase.schemaVersion);
@@ -122,7 +122,7 @@ void main() {
     await v1.close();
 
     final db = await AppDatabase.instance.database;
-    expect(await db.getVersion(), 3);
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
     expect(await _tables(db), ['assets', 'budgets', 'categories', 'goals', 'ledgers']);
 
     final ledgers = await LedgerService().fetchLedgers();
@@ -169,7 +169,7 @@ void main() {
     await v2.close();
 
     final db = await AppDatabase.instance.database;
-    expect(await db.getVersion(), 3);
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
     expect(await _tables(db), contains('assets'));
 
     final budget = (await BudgetService().fetchBudgets()).single;

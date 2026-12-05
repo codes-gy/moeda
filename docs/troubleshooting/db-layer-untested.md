@@ -17,7 +17,7 @@
 - `pubspec.yaml`: dev_dependencies에 `sqflite_common_ffi: ^2.4.7`
 - `lib/core/database/app_database.dart`: `schemaVersion` 상수, `@visibleForTesting useDatabasePathForTesting(path)`
 - `test/helpers/sqlite_test_db.dart`: 테스트마다 임시 파일 DB
-- `test/core/database/app_database_migration_test.dart`: 신규 설치 / v1→v3 / v2→v3
+- `test/core/database/app_database_legacy_upgrade_test.dart`(처음 이름은 `app_database_migration_test.dart`, PR #3의 같은 이름 파일과 겹치지 않게 4차에서 바꿈): 신규 설치 / v1→v3 / v2→v3
 - `test/core/database/sqlite_services_test.dart`: Ledger·Asset·Budget·Goal·Category 읽기/쓰기, 정수 금액의 `as double`
 
 ## 결과

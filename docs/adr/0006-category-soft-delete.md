@@ -30,3 +30,8 @@
 - 지운 카테고리를 쓰던 내역은 원래 이름으로 보입니다(`test/features/category/category_soft_delete_test.dart`).
 - 같은 이름으로 다시 추가하면 새 id의 카테고리가 생깁니다. 숨긴 카테고리 복원 기능은 없습니다.
 - `addCategory`의 `displayOrder`는 숨긴 행을 포함한 개수로 정해집니다(정렬 순서에만 영향).
+
+## 다른 PR·이슈와의 관계
+
+- 이슈 #2의 제안 1번(소프트 삭제)을 이 결정으로 처리합니다. 제안 2~4번(스키마 v5에서 고아 내역 재할당, `ledgers.categoryId` 외래 키, `PRAGMA foreign_keys = ON`)은 하지 않았습니다.
+- 열린 PR #5의 ADR 0003("카테고리 소프트 삭제 전까지 외래 키를 걸지 않는다")은 "카테고리 삭제는 지금 하드 삭제"라는 전제로 쓰여 있습니다. 이 PR이 먼저 merge되면 그 전제 문장은 이 ADR 기준으로 고쳐야 하고, 외래 키를 걸지 않는다는 결정 자체는 그대로 유효합니다(docs/MERGE_PLAN.md).
