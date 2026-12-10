@@ -77,6 +77,7 @@ class StatsView extends ConsumerWidget {
 
   Widget _buildCategoryBreakdownCard(WidgetRef ref) {
     final breakdown = ref.watch(categoryExpenseBreakdownProvider);
+    final month = ref.watch(selectedStatsMonthProvider);
 
     return Card(
       elevation: 0,
@@ -93,11 +94,11 @@ class StatsView extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             if (breakdown.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  '이번 달 지출 내역이 없습니다.',
-                  style: TextStyle(color: Colors.grey, fontSize: 13),
+                  '${month.year}년 ${month.month}월 지출 내역이 없습니다.',
+                  style: const TextStyle(color: Colors.grey, fontSize: 13),
                 ),
               )
             else

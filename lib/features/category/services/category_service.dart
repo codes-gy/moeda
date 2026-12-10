@@ -76,8 +76,25 @@ class CategoryService {
   }
 
   /// 카테고리 삭제 (CategoryController의 deleteCategory에서 호출)
+  /// 과거 내역의 categoryId 연결이 깨지지 않도록 행은 남기고 isActive만 0으로 바꾼다(Soft Delete).
   Future<void> deleteCategory(int id) async {
     final db = await AppDatabase.instance.database;
-    await db.delete('categories', where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'categories',
+      {'isActive': 0, 'updatedAt': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// 숨긴(Soft Delete) 카테고리를 다시 보이게 한다 (CategoryController의 restoreCategory에서 호출)
+  Future<void> restoreCategory(int id) async {
+    final db = await AppDatabase.instance.database;
+    await db.update(
+      'categories',
+      {'isActive': 1, 'updatedAt': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

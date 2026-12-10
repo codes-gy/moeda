@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/category_controller.dart';
 import '../models/category.dart';
+import 'hidden_category_view.dart';
 
 /// ConsumerWidget을 상속받아 build 메서드에서 WidgetRef ref 파라미터를 받아옵니다.
 class CategoryView extends ConsumerWidget {
@@ -10,13 +11,25 @@ class CategoryView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // ref.watch(categoryProvider): categoryProvider의 상태(List<Category>) 변화를 실시간 감시합니다.
-    final categories = ref.watch(categoryProvider);
+    // ref.watch(activeCategoriesProvider): 삭제(숨김)되지 않은 카테고리 목록의 변화를 실시간 감시합니다.
+    final categories = ref.watch(activeCategoriesProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('카테고리 관리'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.restore_from_trash_outlined),
+            tooltip: '숨긴 카테고리',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const HiddenCategoryView()),
+              );
+            },
+          ),
+        ],
       ),
       body: categories.isEmpty
           ? const Center(
@@ -36,7 +49,7 @@ class CategoryView extends ConsumerWidget {
               category.name,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            subtitle: Text(_getTypeLabel(category.type)),
+            subtitle: Text(typeLabel(category.type)),
             trailing: IconButton(
               icon: const Icon(Icons.delete, color: Colors.redAccent),
               onPressed: () {
@@ -56,7 +69,7 @@ class CategoryView extends ConsumerWidget {
   }
 
   /// CategoryType enum 값을 한글 텍스트로 변환해주는 헬퍼 메서드
-  static String _getTypeLabel(CategoryType type) {
+  static String typeLabel(CategoryType type) {
     switch (type) {
       case CategoryType.income:
         return '수입';
@@ -99,7 +112,7 @@ class CategoryView extends ConsumerWidget {
                     items: CategoryType.values.map((type) {
                       return DropdownMenuItem(
                         value: type,
-                        child: Text(_getTypeLabel(type)),
+                        child: Text(typeLabel(type)),
                       );
                     }).toList(),
                     onChanged: (value) {

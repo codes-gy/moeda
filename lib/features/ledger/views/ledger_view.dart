@@ -34,8 +34,10 @@ class LedgerView extends ConsumerWidget {
         TextEditingController(text: item.amount.abs().toInt().toString());
     bool isIncome = item.amount > 0;
 
+    // 삭제(숨김)한 카테고리는 고를 수 없지만, 이 내역이 이미 쓰고 있으면 그대로 보여 준다.
     List<Category> categoriesFor(bool income) => categories
         .where((c) =>
+            (c.isActive || c.id == item.categoryId) &&
             c.type == (income ? CategoryType.income : CategoryType.expense))
         .toList();
 
